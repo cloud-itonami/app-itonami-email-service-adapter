@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-email-service-adapter
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.emailserviceadapter.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-email-service-adapter")
+  (:iri-base "https://itonami.cloud/ns/email-service-adapter#")
+
+  (class :email-service-adapter/MailboxSyncAppview
+    (:extends [:kotoba/Resource])
+    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/providerName :email-service-adapter/componentPath :email-service-adapter/isDeployed :email-service-adapter/lastSyncTimestamp :email-service-adapter/syncIntervalSeconds])
+    (:invariant "All four surface definitions (deployed entry point, manifest, facade, browser) must name the same HTTP endpoint; any discrepancy invalidates")
+    (:meaning "governance"))
+
+  (class :email-service-adapter/OauthConnectionFlow
+    (:extends [:kotoba/Resource])
+    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/providerName :email-service-adapter/authorizationEndpoint :email-service-adapter/tokenEndpoint :email-service-adapter/isAuthorized :email-service-adapter/authorizedAt])
+    (:invariant "A MailboxSyncAppview cannot have isDeployed=true unless all associated OAuthConnectionFlows have isAuthorized=true.")
+    (:meaning "security"))
+
+  (class :email-service-adapter/ActorPlaneManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/manifestPath :email-service-adapter/declaredEntryPoint :email-service-adapter/isSurfaceAgreementValid :email-service-adapter/lastVerifiedAt])
+    (:invariant "A MigrationRecord with isReconnected=false must have migrationStatus equal to 'seed' or 'in-progress'; 'connected' is only valid when isReco")
+    (:meaning "lifecycle"))
+
+  (class :email-service-adapter/SurfaceAgreement
+    (:extends [:kotoba/Resource])
+    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/agreementScriptPath :email-service-adapter/isConsistent :email-service-adapter/discrepancyCount :email-service-adapter/lastCheckedAt])
+    (:invariant "Every BlueprintDefinition must carry a valid ISIC Rev.5 code verified against the cloud-itonami/app-itonami-org-un-isic structure table.")
+    (:meaning "catalog"))
+
+  (class :email-service-adapter/BlueprintDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/blueprintId :email-service-adapter/isicRev5Code :email-service-adapter/domainSlug :email-service-adapter/registeredAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The EDN blueprint that classifies and registers this repository within the cloud-itonami substrate catalog."))
+
+  (class :email-service-adapter/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/sourceCommitHash :email-service-adapter/extractedAt :email-service-adapter/isReconnected :email-service-adapter/migrationStatus])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record extracted from migration.edn tracking the state and reconnection status of this repository."))
+
+  (relation :email-service-adapter/appviewProvidesManifest
+    (:from :email-service-adapter/MailboxSyncAppview)
+    (:to :email-service-adapter/ActorPlaneManifest)
+    (:foreign-key :email-service-adapter/entityId))
+
+  (relation :email-service-adapter/manifestGovernsSurface
+    (:from :email-service-adapter/ActorPlaneManifest)
+    (:to :email-service-adapter/SurfaceAgreement)
+    (:foreign-key :email-service-adapter/entityId))
+
+  (relation :email-service-adapter/appviewRequiresOauth
+    (:from :email-service-adapter/MailboxSyncAppview)
+    (:to :email-service-adapter/OauthConnectionFlow)
+    (:foreign-key :email-service-adapter/entityId))
+
+  (relation :email-service-adapter/blueprintClassifiesRepository
+    (:from :email-service-adapter/BlueprintDefinition)
+    (:to :email-service-adapter/MailboxSyncAppview)
+    (:foreign-key :email-service-adapter/entityId))
+
+  (relation :email-service-adapter/migrationTracksAppview
+    (:from :email-service-adapter/MigrationRecord)
+    (:to :email-service-adapter/MailboxSyncAppview)
+    (:foreign-key :email-service-adapter/entityId))
+
+  (action :email-service-adapter/verify-surface-agreement
+    (:target :email-service-adapter/SurfaceAgreement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag."))
+
+  (action :email-service-adapter/reconnect-migration
+    (:target :email-service-adapter/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a migration record as reconnected and updates the isReconnected flag and migrationStatus."))
+
+  (action :email-service-adapter/authorize-oauth-flow
+    (:target :email-service-adapter/OauthConnectionFlow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt."))
+
+  (action :email-service-adapter/trigger-mailbox-sync
+    (:target :email-service-adapter/MailboxSyncAppview)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp."))
+
+  (action :email-service-adapter/register-blueprint
+    (:target :email-service-adapter/BlueprintDefinition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates the blueprint definition in the cloud-itonami substrate catalog with ISIC Rev.5 classification."))
+
+)

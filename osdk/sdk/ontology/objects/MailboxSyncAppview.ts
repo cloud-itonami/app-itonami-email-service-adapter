@@ -1,10 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ActorPlaneManifest } from './ActorPlaneManifest.js';
-import type { OauthConnectionFlow } from './OauthConnectionFlow.js';
 import type { BlueprintDefinition } from './BlueprintDefinition.js';
-import type { MigrationRecord } from './MigrationRecord.js';
+import type { OauthConnectionFlow } from './OauthConnectionFlow.js';
+import type { SurfaceAgreement } from './SurfaceAgreement.js';
+import type { ActorPlaneManifest } from './ActorPlaneManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,33 +20,43 @@ import type {
 
 export namespace MailboxSyncAppview {
   export type PropertyKeys =
-    | 'componentPath'
+    | 'appviewId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
-    | 'lastSyncTimestamp'
+    | 'lastSyncAt'
+    | 'ontologyVerificationState'
     | 'providerName'
+    | 'repositoryAnchorId'
+    | 'syncEnabled'
+    | 'syncEndpoint'
     | 'syncIntervalSeconds'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly blueprint: $SingleLinkAccessor<BlueprintDefinition>;
-    readonly manifests: ActorPlaneManifest.ObjectSet;
-    readonly migration: $SingleLinkAccessor<MigrationRecord>;
+    readonly definingBlueprint: $SingleLinkAccessor<BlueprintDefinition>;
+    readonly governingAgreement: $SingleLinkAccessor<SurfaceAgreement>;
     readonly oauthFlows: OauthConnectionFlow.ObjectSet;
+    readonly registeringManifest: $SingleLinkAccessor<ActorPlaneManifest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentPath'
+     *   display name: 'AppviewId'
      */
-    readonly componentPath: $PropType['string'] | undefined;
+    readonly appviewId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,39 @@ export namespace MailboxSyncAppview {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'LastSyncAt'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly lastSyncAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProviderName'
      */
     readonly providerName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncEnabled'
+     */
+    readonly syncEnabled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncEndpoint'
+     */
+    readonly syncEndpoint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +171,7 @@ export interface MailboxSyncAppview extends $ObjectTypeDefinition {
     strictProps: MailboxSyncAppview.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MailboxSyncAppview';
-    description: 'A deployed Svelte appview component that synchronizes a mailbox or calendar from an external email provider.';
+    description: 'A deployed appview component responsible for synchronizing a mailbox or calendar from an external email provider.';
     displayName: 'Mailbox Sync Appview';
     icon: {
       type: 'blueprint';
@@ -152,16 +180,16 @@ export interface MailboxSyncAppview extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprint: $ObjectMetadata.Link<BlueprintDefinition, false>;
-      manifests: $ObjectMetadata.Link<ActorPlaneManifest, true>;
-      migration: $ObjectMetadata.Link<MigrationRecord, false>;
+      definingBlueprint: $ObjectMetadata.Link<BlueprintDefinition, false>;
+      governingAgreement: $ObjectMetadata.Link<SurfaceAgreement, false>;
       oauthFlows: $ObjectMetadata.Link<OauthConnectionFlow, true>;
+      registeringManifest: $ObjectMetadata.Link<ActorPlaneManifest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +198,15 @@ export interface MailboxSyncAppview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentPath'
+       *   display name: 'AppviewId'
        */
-      componentPath: $PropertyDef<'string', 'nullable', 'single'>;
+      appviewId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +240,39 @@ export interface MailboxSyncAppview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'LastSyncAt'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastSyncAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProviderName'
        */
       providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncEnabled'
+       */
+      syncEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncEndpoint'
+       */
+      syncEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

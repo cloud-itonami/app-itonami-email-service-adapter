@@ -2,7 +2,7 @@
   "actionTypes": {
     "authorize-oauth-flow": {
       "apiName": "authorize-oauth-flow",
-      "description": "Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt.",
+      "description": "Initiates or advances an OAuth authorization flow for connecting an external email provider.",
       "displayName": "Authorize OAuth Flow",
       "operations": [
         {
@@ -11,21 +11,21 @@
         }
       ],
       "parameters": {
-        "authorizationEndpoint": {
+        "authorizationUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthorizationEndpoint",
+          "displayName": "AuthorizationUrl",
           "required": true,
           "typeClasses": []
         },
-        "authorizedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AuthorizedAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -83,6 +83,33 @@
             }
           }
         },
+        "flowCompletedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FlowCompletedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "flowStartedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FlowStartedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "flowSucceeded": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "FlowSucceeded",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,12 +145,12 @@
             }
           }
         },
-        "isAuthorized": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsAuthorized",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -134,6 +161,15 @@
           "description": "",
           "displayName": "ProviderName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "tokenEndpoint": {
@@ -169,7 +205,7 @@
     },
     "reconnect-migration": {
       "apiName": "reconnect-migration",
-      "description": "Marks a migration record as reconnected and updates the isReconnected flag and migrationStatus.",
+      "description": "Marks a migration record as reconnected to the target substrate and updates status.",
       "displayName": "Reconnect Migration",
       "operations": [
         {
@@ -178,6 +214,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "commitHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CommitHash",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -238,7 +292,7 @@
           },
           "description": "",
           "displayName": "ExtractedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -276,30 +330,57 @@
             }
           }
         },
-        "isReconnected": {
+        "migrationId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MigrationId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reconnected": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReconnected",
-          "required": true,
-          "typeClasses": []
-        },
-        "migrationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MigrationStatus",
+          "displayName": "Reconnected",
           "required": false,
           "typeClasses": []
         },
-        "sourceCommitHash": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceCommitHash",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceSubstrate": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceSubstrate",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetSubstrate": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetSubstrate",
           "required": true,
           "typeClasses": []
         },
@@ -325,9 +406,212 @@
       "rid": "ri.action.reconnect-migration",
       "status": "ACTIVE"
     },
+    "register-actor-plane-manifest": {
+      "apiName": "register-actor-plane-manifest",
+      "description": "Registers an actor plane manifest for an email-service adapter component.",
+      "displayName": "Register Actor Plane Manifest",
+      "operations": [
+        {
+          "objectTypeApiName": "ActorPlaneManifest",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "actorPlaneEndpoint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActorPlaneEndpoint",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "heartbeatIntervalSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "HeartbeatIntervalSeconds",
+          "required": false,
+          "typeClasses": []
+        },
+        "manifestActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ManifestActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "manifestDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ManifestDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "manifestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ManifestId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-actor-plane-manifest",
+      "status": "ACTIVE"
+    },
     "register-blueprint": {
       "apiName": "register-blueprint",
-      "description": "Registers or updates the blueprint definition in the cloud-itonami substrate catalog with ISIC Rev.5 classification.",
+      "description": "Registers a new email-service adapter blueprint with ISIC classification and domain scope.",
       "displayName": "Register Blueprint",
       "operations": [
         {
@@ -345,6 +629,24 @@
           "required": true,
           "typeClasses": []
         },
+        "blueprintName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlueprintName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -360,7 +662,7 @@
           },
           "description": "",
           "displayName": "DomainSlug",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -452,12 +754,39 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RegistrationActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -485,7 +814,7 @@
     },
     "trigger-mailbox-sync": {
       "apiName": "trigger-mailbox-sync",
-      "description": "Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp.",
+      "description": "Triggers a mailbox or calendar synchronization run for the specified appview.",
       "displayName": "Trigger Mailbox Sync",
       "operations": [
         {
@@ -494,13 +823,22 @@
         }
       ],
       "parameters": {
-        "componentPath": {
+        "appviewId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ComponentPath",
+          "displayName": "AppviewId",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -592,21 +930,21 @@
             }
           }
         },
-        "isDeployed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsDeployed",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastSyncTimestamp": {
+        "lastSyncAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastSyncTimestamp",
+          "displayName": "LastSyncAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -616,6 +954,33 @@
           },
           "description": "",
           "displayName": "ProviderName",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncEnabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SyncEnabled",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncEndpoint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SyncEndpoint",
           "required": true,
           "typeClasses": []
         },
@@ -652,7 +1017,7 @@
     },
     "verify-surface-agreement": {
       "apiName": "verify-surface-agreement",
-      "description": "Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag.",
+      "description": "Re-verifies the surface agreement digest and updates the verification timestamp.",
       "displayName": "Verify Surface Agreement",
       "operations": [
         {
@@ -661,13 +1026,31 @@
         }
       ],
       "parameters": {
-        "agreementScriptPath": {
+        "agreedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AgreedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "agreementId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AgreementScriptPath",
+          "displayName": "AgreementId",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -676,15 +1059,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "discrepancyCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "DiscrepancyCount",
           "required": true,
           "typeClasses": []
         },
@@ -768,22 +1142,31 @@
             }
           }
         },
-        "isConsistent": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsConsistent",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "lastCheckedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastCheckedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "surfaceDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SurfaceDigest",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -803,6 +1186,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verifiedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "VerifiedAt",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-surface-agreement",
@@ -811,117 +1203,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-email-service-adapter under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorPlaneManifest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,20 +1314,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "appview",
-          "cardinality": "ONE",
-          "displayName": "appview",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MailboxSyncAppview.appview-provides-manifest.ActorPlaneManifest",
-          "objectTypeApiName": "MailboxSyncAppview",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "surfaceAgreements",
+          "apiName": "registeredAppviews",
           "cardinality": "MANY",
-          "displayName": "surfaceAgreements",
-          "linkTypeRid": "ri.ActorPlaneManifest.manifest-governs-surface.SurfaceAgreement",
-          "objectTypeApiName": "SurfaceAgreement",
+          "displayName": "registeredAppviews",
+          "linkTypeRid": "ri.ActorPlaneManifest.actor-plane-manifest-registers-appview.MailboxSyncAppview",
+          "objectTypeApiName": "MailboxSyncAppview",
           "status": "ACTIVE"
         }
       ],
@@ -951,7 +1326,7 @@
         "aliases": [],
         "apiName": "ActorPlaneManifest",
         "datasources": [],
-        "description": "A kotodama.jsonld manifest that describes an appview component to the actor plane for discovery and invocation.",
+        "description": "A manifest describing how an email-service adapter component registers with the actor plane for governance and orchestration.",
         "displayName": "Actor Plane Manifest",
         "icon": {
           "color": "#2D72D2",
@@ -961,24 +1336,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "actorPlaneEndpoint": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.ActorPlaneManifest.createdAt",
+            "displayName": "ActorPlaneEndpoint",
+            "rid": "ri.ActorPlaneManifest.actorPlaneEndpoint",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "declaredEntryPoint": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeclaredEntryPoint",
-            "rid": "ri.ActorPlaneManifest.declaredEntryPoint",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorPlaneManifest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ActorPlaneManifest.createdAt",
             "status": {
               "type": "active"
             },
@@ -1033,36 +1420,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSurfaceAgreementValid": {
+          "heartbeatIntervalSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "HeartbeatIntervalSeconds",
+            "rid": "ri.ActorPlaneManifest.heartbeatIntervalSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "manifestActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSurfaceAgreementValid",
-            "rid": "ri.ActorPlaneManifest.isSurfaceAgreementValid",
+            "displayName": "ManifestActive",
+            "rid": "ri.ActorPlaneManifest.manifestActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.ActorPlaneManifest.lastVerifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "manifestPath": {
+          "manifestDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ManifestPath",
-            "rid": "ri.ActorPlaneManifest.manifestPath",
+            "displayName": "ManifestDigest",
+            "rid": "ri.ActorPlaneManifest.manifestDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "manifestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ManifestId",
+            "rid": "ri.ActorPlaneManifest.manifestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorPlaneManifest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.ActorPlaneManifest.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorPlaneManifest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1103,7 +1538,7 @@
     "BlueprintDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1115,8 +1550,35 @@
           "apiName": "appviews",
           "cardinality": "MANY",
           "displayName": "appviews",
-          "linkTypeRid": "ri.BlueprintDefinition.blueprint-classifies-repository.MailboxSyncAppview",
+          "linkTypeRid": "ri.BlueprintDefinition.blueprint-defines-appview.MailboxSyncAppview",
           "objectTypeApiName": "MailboxSyncAppview",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "trackingRecord",
+          "cardinality": "ONE",
+          "displayName": "trackingRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationRecord.migration-record-tracks-blueprint.BlueprintDefinition",
+          "objectTypeApiName": "MigrationRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.email-service-adapter-to-repository-anchor.BlueprintDefinition",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.email-service-adapter-to-canonical-parent.BlueprintDefinition",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1124,7 +1586,7 @@
         "aliases": [],
         "apiName": "BlueprintDefinition",
         "datasources": [],
-        "description": "The EDN blueprint that classifies and registers this repository within the cloud-itonami substrate catalog.",
+        "description": "A registered blueprint artifact describing an email-service adapter component, its ISIC classification, and domain scope.",
         "displayName": "Blueprint Definition",
         "icon": {
           "color": "#2D72D2",
@@ -1140,6 +1602,30 @@
             },
             "displayName": "BlueprintId",
             "rid": "ri.BlueprintDefinition.blueprintId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "blueprintName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BlueprintName",
+            "rid": "ri.BlueprintDefinition.blueprintName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BlueprintDefinition.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1230,12 +1716,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BlueprintDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "RegisteredAt",
             "rid": "ri.BlueprintDefinition.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RegistrationActive",
+            "rid": "ri.BlueprintDefinition.registrationActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BlueprintDefinition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1276,7 +1798,7 @@
     "MailboxSyncAppview": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1285,37 +1807,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "manifests",
-          "cardinality": "MANY",
-          "displayName": "manifests",
-          "linkTypeRid": "ri.MailboxSyncAppview.appview-provides-manifest.ActorPlaneManifest",
-          "objectTypeApiName": "ActorPlaneManifest",
+          "apiName": "definingBlueprint",
+          "cardinality": "ONE",
+          "displayName": "definingBlueprint",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BlueprintDefinition.blueprint-defines-appview.MailboxSyncAppview",
+          "objectTypeApiName": "BlueprintDefinition",
           "status": "ACTIVE"
         },
         {
           "apiName": "oauthFlows",
           "cardinality": "MANY",
           "displayName": "oauthFlows",
-          "linkTypeRid": "ri.MailboxSyncAppview.appview-requires-oauth.OauthConnectionFlow",
+          "linkTypeRid": "ri.MailboxSyncAppview.appview-requires-oauth-flow.OauthConnectionFlow",
           "objectTypeApiName": "OauthConnectionFlow",
           "status": "ACTIVE"
         },
         {
-          "apiName": "blueprint",
+          "apiName": "governingAgreement",
           "cardinality": "ONE",
-          "displayName": "blueprint",
+          "displayName": "governingAgreement",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BlueprintDefinition.blueprint-classifies-repository.MailboxSyncAppview",
-          "objectTypeApiName": "BlueprintDefinition",
+          "linkTypeRid": "ri.SurfaceAgreement.surface-agreement-governs-appview.MailboxSyncAppview",
+          "objectTypeApiName": "SurfaceAgreement",
           "status": "ACTIVE"
         },
         {
-          "apiName": "migration",
+          "apiName": "registeringManifest",
           "cardinality": "ONE",
-          "displayName": "migration",
+          "displayName": "registeringManifest",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MigrationRecord.migration-tracks-appview.MailboxSyncAppview",
-          "objectTypeApiName": "MigrationRecord",
+          "linkTypeRid": "ri.ActorPlaneManifest.actor-plane-manifest-registers-appview.MailboxSyncAppview",
+          "objectTypeApiName": "ActorPlaneManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1323,7 +1846,7 @@
         "aliases": [],
         "apiName": "MailboxSyncAppview",
         "datasources": [],
-        "description": "A deployed Svelte appview component that synchronizes a mailbox or calendar from an external email provider.",
+        "description": "A deployed appview component responsible for synchronizing a mailbox or calendar from an external email provider.",
         "displayName": "Mailbox Sync Appview",
         "icon": {
           "color": "#2D72D2",
@@ -1333,12 +1856,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "componentPath": {
+          "appviewId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ComponentPath",
-            "rid": "ri.MailboxSyncAppview.componentPath",
+            "displayName": "AppviewId",
+            "rid": "ri.MailboxSyncAppview.appviewId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MailboxSyncAppview.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1405,24 +1940,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeployed": {
+          "lastSyncAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsDeployed",
-            "rid": "ri.MailboxSyncAppview.isDeployed",
+            "displayName": "LastSyncAt",
+            "rid": "ri.MailboxSyncAppview.lastSyncAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastSyncTimestamp",
-            "rid": "ri.MailboxSyncAppview.lastSyncTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MailboxSyncAppview.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1435,6 +1970,42 @@
             },
             "displayName": "ProviderName",
             "rid": "ri.MailboxSyncAppview.providerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MailboxSyncAppview.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SyncEnabled",
+            "rid": "ri.MailboxSyncAppview.syncEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncEndpoint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SyncEndpoint",
+            "rid": "ri.MailboxSyncAppview.syncEndpoint",
             "status": {
               "type": "active"
             },
@@ -1487,7 +2058,7 @@
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1496,11 +2067,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "appviews",
+          "apiName": "trackedBlueprints",
           "cardinality": "MANY",
-          "displayName": "appviews",
-          "linkTypeRid": "ri.MigrationRecord.migration-tracks-appview.MailboxSyncAppview",
-          "objectTypeApiName": "MailboxSyncAppview",
+          "displayName": "trackedBlueprints",
+          "linkTypeRid": "ri.MigrationRecord.migration-record-tracks-blueprint.BlueprintDefinition",
+          "objectTypeApiName": "BlueprintDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1508,7 +2079,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A record extracted from migration.edn tracking the state and reconnection status of this repository.",
+        "description": "Tracks the migration state of an email-service adapter component extracted from the etzhayyim/root substrate.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1518,6 +2089,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "commitHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CommitHash",
+            "rid": "ri.MigrationRecord.commitHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1590,36 +2185,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReconnected": {
+          "migrationId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MigrationId",
+            "rid": "ri.MigrationRecord.migrationId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reconnected": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReconnected",
-            "rid": "ri.MigrationRecord.isReconnected",
+            "displayName": "Reconnected",
+            "rid": "ri.MigrationRecord.reconnected",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationStatus": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationStatus",
-            "rid": "ri.MigrationRecord.migrationStatus",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceCommitHash": {
+          "sourceSubstrate": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceCommitHash",
-            "rid": "ri.MigrationRecord.sourceCommitHash",
+            "displayName": "SourceSubstrate",
+            "rid": "ri.MigrationRecord.sourceSubstrate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetSubstrate": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetSubstrate",
+            "rid": "ri.MigrationRecord.targetSubstrate",
             "status": {
               "type": "active"
             },
@@ -1660,7 +2291,7 @@
     "OauthConnectionFlow": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1669,11 +2300,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "appview",
+          "apiName": "requiringAppview",
           "cardinality": "ONE",
-          "displayName": "appview",
+          "displayName": "requiringAppview",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MailboxSyncAppview.appview-requires-oauth.OauthConnectionFlow",
+          "linkTypeRid": "ri.MailboxSyncAppview.appview-requires-oauth-flow.OauthConnectionFlow",
           "objectTypeApiName": "MailboxSyncAppview",
           "status": "ACTIVE"
         }
@@ -1682,7 +2313,7 @@
         "aliases": [],
         "apiName": "OauthConnectionFlow",
         "datasources": [],
-        "description": "An OAuth 2.0 authorization flow used to establish a trusted connection between the adapter and an external email provider.",
+        "description": "Tracks an OAuth authorization flow for connecting an external email provider (Gmail or Outlook) to the adapter.",
         "displayName": "OAuth Connection Flow",
         "icon": {
           "color": "#2D72D2",
@@ -1692,24 +2323,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authorizationEndpoint": {
+          "authorizationUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthorizationEndpoint",
-            "rid": "ri.OauthConnectionFlow.authorizationEndpoint",
+            "displayName": "AuthorizationUrl",
+            "rid": "ri.OauthConnectionFlow.authorizationUrl",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "authorizedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AuthorizedAt",
-            "rid": "ri.OauthConnectionFlow.authorizedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OauthConnectionFlow.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1764,6 +2395,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "flowCompletedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FlowCompletedAt",
+            "rid": "ri.OauthConnectionFlow.flowCompletedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flowStartedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FlowStartedAt",
+            "rid": "ri.OauthConnectionFlow.flowStartedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "flowSucceeded": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "FlowSucceeded",
+            "rid": "ri.OauthConnectionFlow.flowSucceeded",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1776,12 +2443,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAuthorized": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsAuthorized",
-            "rid": "ri.OauthConnectionFlow.isAuthorized",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OauthConnectionFlow.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1794,6 +2461,18 @@
             },
             "displayName": "ProviderName",
             "rid": "ri.OauthConnectionFlow.providerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OauthConnectionFlow.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1846,7 +2525,7 @@
     "SurfaceAgreement": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1855,12 +2534,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "manifest",
-          "cardinality": "ONE",
-          "displayName": "manifest",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ActorPlaneManifest.manifest-governs-surface.SurfaceAgreement",
-          "objectTypeApiName": "ActorPlaneManifest",
+          "apiName": "governedAppviews",
+          "cardinality": "MANY",
+          "displayName": "governedAppviews",
+          "linkTypeRid": "ri.SurfaceAgreement.surface-agreement-governs-appview.MailboxSyncAppview",
+          "objectTypeApiName": "MailboxSyncAppview",
           "status": "ACTIVE"
         }
       ],
@@ -1868,7 +2546,7 @@
         "aliases": [],
         "apiName": "SurfaceAgreement",
         "datasources": [],
-        "description": "A kotoba S-form contract that governs the HTTP surface between the deployed entry point, manifest, facade, and browser.",
+        "description": "A governance artifact recording the agreed HTTP surface contract for an email-service adapter component.",
         "displayName": "Surface Agreement",
         "icon": {
           "color": "#2D72D2",
@@ -1878,12 +2556,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "agreementScriptPath": {
+          "agreedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AgreedAt",
+            "rid": "ri.SurfaceAgreement.agreedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "agreementId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AgreementScriptPath",
-            "rid": "ri.SurfaceAgreement.agreementScriptPath",
+            "displayName": "AgreementId",
+            "rid": "ri.SurfaceAgreement.agreementId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SurfaceAgreement.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1896,18 +2598,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.SurfaceAgreement.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "discrepancyCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "DiscrepancyCount",
-            "rid": "ri.SurfaceAgreement.discrepancyCount",
             "status": {
               "type": "active"
             },
@@ -1962,24 +2652,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isConsistent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsConsistent",
-            "rid": "ri.SurfaceAgreement.isConsistent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SurfaceAgreement.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastCheckedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastCheckedAt",
-            "rid": "ri.SurfaceAgreement.lastCheckedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SurfaceAgreement.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "surfaceDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SurfaceDigest",
+            "rid": "ri.SurfaceAgreement.surfaceDigest",
             "status": {
               "type": "active"
             },
@@ -2009,6 +2711,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "VerifiedAt",
+            "rid": "ri.SurfaceAgreement.verifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SurfaceAgreement",
@@ -2016,54 +2730,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "emailServiceAdapterGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "emailServiceAdapterGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.email-service-adapter-to-repository-anchor.BlueprintDefinition",
+          "objectTypeApiName": "BlueprintDefinition",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "emailServiceAdapterDomainItems",
+          "cardinality": "MANY",
+          "displayName": "emailServiceAdapterDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.email-service-adapter-to-canonical-parent.BlueprintDefinition",
+          "objectTypeApiName": "BlueprintDefinition",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiEmailServiceAdapter",
-    "description": "Ontology for Outlook and Gmail mailbox-sync appviews, OAuth connection flows, and actor-plane manifests within the cloud-itonami substrate.",
+    "description": "Ontology for Outlook and Gmail mailbox-sync appviews, OAuth connection flows, blueprint registration, and surface agreement governance within the cloud-itonami substrate.",
     "displayName": "Email Service Adapter Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-email-service-adapter-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

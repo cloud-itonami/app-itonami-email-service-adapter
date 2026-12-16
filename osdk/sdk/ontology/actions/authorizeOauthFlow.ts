@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace authorizeOauthFlow {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authorizationEndpoint: {
-      displayName: 'AuthorizationEndpoint';
+    authorizationUrl: {
+      displayName: 'AuthorizationUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    authorizedAt: {
-      displayName: 'AuthorizedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,22 +47,46 @@ export namespace authorizeOauthFlow {
       nullable: false;
       type: 'string';
     };
+    flowCompletedAt: {
+      displayName: 'FlowCompletedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    flowStartedAt: {
+      displayName: 'FlowStartedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    flowSucceeded: {
+      displayName: 'FlowSucceeded';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isAuthorized: {
-      displayName: 'IsAuthorized';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     providerName: {
       displayName: 'ProviderName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     tokenEndpoint: {
@@ -86,12 +110,12 @@ export namespace authorizeOauthFlow {
   };
 
   /**
-   * Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt.
+   * Initiates or advances an OAuth authorization flow for connecting an external email provider.
    */
   export interface Params {
-    readonly authorizationEndpoint: ActionParam.PrimitiveType<'string'>;
+    readonly authorizationUrl: ActionParam.PrimitiveType<'string'>;
 
-    readonly authorizedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +125,19 @@ export namespace authorizeOauthFlow {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly flowCompletedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly flowStartedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly flowSucceeded?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAuthorized?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly providerName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly tokenEndpoint: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace authorizeOauthFlow {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt.
+     * Initiates or advances an OAuth authorization flow for connecting an external email provider.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: authorizeOauthFlow.Params,
@@ -132,21 +164,25 @@ export namespace authorizeOauthFlow {
 }
 
 /**
- * Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt.
+ * Initiates or advances an OAuth authorization flow for connecting an external email provider.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authorizationEndpoint
- * @param {ActionParam.PrimitiveType<"timestamp">} [authorizedAt]
+ * @param {ActionParam.PrimitiveType<"string">} authorizationUrl
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [flowCompletedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [flowStartedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [flowSucceeded]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAuthorized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} providerName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} tokenEndpoint
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace authorizeOauthFlow {
 export interface authorizeOauthFlow extends ActionDefinition<authorizeOauthFlow.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'authorizeOauthFlow';
-    description: 'Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt.';
+    description: 'Initiates or advances an OAuth authorization flow for connecting an external email provider.';
     displayName: 'Authorize OAuth Flow';
     modifiedEntities: {
       OauthConnectionFlow: {

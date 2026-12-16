@@ -1,6 +1,7 @@
 export {
   authorizeOauthFlow,
   reconnectMigration,
+  registerActorPlaneManifest,
   registerBlueprint,
   triggerMailboxSync,
   verifySurfaceAgreement,
@@ -13,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ActorPlaneManifest,
   BlueprintDefinition,
+  RepositoryAnchor,
   MailboxSyncAppview,
   MigrationRecord,
+  SekaiShushuDomain,
   OauthConnectionFlow,
   SurfaceAgreement,
 } from './ontology/objects.js';

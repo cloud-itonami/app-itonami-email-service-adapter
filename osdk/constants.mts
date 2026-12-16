@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.emailserviceadapter" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiEmailServiceAdapter" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Email Service Adapter Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for Outlook and Gmail mailbox-sync appviews, OAuth connection flows, and actor-plane manifests within the cloud-itonami substrate." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for Outlook and Gmail mailbox-sync appviews, OAuth connection flows, blueprint registration, and surface agreement governance within the cloud-itonami substrate." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "emailServiceAdapterToRepositoryAnchor",
+    "fromObject": "BlueprintDefinition",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "emailServiceAdapterToCanonicalParent",
+    "fromObject": "BlueprintDefinition",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 4 as const;
 export const SDK_PACKAGE_NAME = "@itonami/email-service-adapter-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,20 +39,16 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "MailboxSyncAppview": "entityId",
-  "OauthConnectionFlow": "entityId",
-  "ActorPlaneManifest": "entityId",
-  "SurfaceAgreement": "entityId",
   "BlueprintDefinition": "entityId",
-  "MigrationRecord": "entityId"
+  "OauthConnectionFlow": "entityId",
+  "MailboxSyncAppview": "entityId",
+  "SurfaceAgreement": "entityId",
+  "MigrationRecord": "entityId",
+  "ActorPlaneManifest": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-surface-agreement": {
-    "objectType": "SurfaceAgreement",
-    "primaryKey": "entityId"
-  },
-  "reconnect-migration": {
-    "objectType": "MigrationRecord",
+  "register-blueprint": {
+    "objectType": "BlueprintDefinition",
     "primaryKey": "entityId"
   },
   "authorize-oauth-flow": {
@@ -41,8 +59,16 @@ export const ACTION_BINDINGS = {
     "objectType": "MailboxSyncAppview",
     "primaryKey": "entityId"
   },
-  "register-blueprint": {
-    "objectType": "BlueprintDefinition",
+  "verify-surface-agreement": {
+    "objectType": "SurfaceAgreement",
+    "primaryKey": "entityId"
+  },
+  "reconnect-migration": {
+    "objectType": "MigrationRecord",
+    "primaryKey": "entityId"
+  },
+  "register-actor-plane-manifest": {
+    "objectType": "ActorPlaneManifest",
     "primaryKey": "entityId"
   }
 } as const;

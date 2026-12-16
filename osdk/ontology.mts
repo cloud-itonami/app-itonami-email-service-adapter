@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-email-service-adapter under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objMailboxSyncAppview = defineObject({
-  apiName: "MailboxSyncAppview",
-  displayName: "Mailbox Sync Appview",
-  pluralDisplayName: "Mailbox Sync Appviews",
-  description: "A deployed Svelte appview component that synchronizes a mailbox or calendar from an external email provider.",
+export const objBlueprintDefinition = defineObject({
+  apiName: "BlueprintDefinition",
+  displayName: "Blueprint Definition",
+  pluralDisplayName: "Blueprint Definitions",
+  description: "A registered blueprint artifact describing an email-service adapter component, its ISIC classification, and domain scope.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    providerName: str(),
-    componentPath: str(),
-    isDeployed: bool(),
-    lastSyncTimestamp: ts(),
-    syncIntervalSeconds: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    blueprintId: str(),
+    blueprintName: str(),
+    isicRev5Code: str(),
+    domainSlug: str(),
+    registeredAt: ts(),
+    registrationActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,44 +156,53 @@ export const objOauthConnectionFlow = defineObject({
   apiName: "OauthConnectionFlow",
   displayName: "OAuth Connection Flow",
   pluralDisplayName: "OAuth Connection Flows",
-  description: "An OAuth 2.0 authorization flow used to establish a trusted connection between the adapter and an external email provider.",
+  description: "Tracks an OAuth authorization flow for connecting an external email provider (Gmail or Outlook) to the adapter.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     providerName: str(),
-    authorizationEndpoint: str(),
+    authorizationUrl: str(),
     tokenEndpoint: str(),
-    isAuthorized: bool(),
-    authorizedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    flowStartedAt: ts(),
+    flowCompletedAt: ts(),
+    flowSucceeded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objActorPlaneManifest = defineObject({
-  apiName: "ActorPlaneManifest",
-  displayName: "Actor Plane Manifest",
-  pluralDisplayName: "Actor Plane Manifests",
-  description: "A kotodama.jsonld manifest that describes an appview component to the actor plane for discovery and invocation.",
+export const objMailboxSyncAppview = defineObject({
+  apiName: "MailboxSyncAppview",
+  displayName: "Mailbox Sync Appview",
+  pluralDisplayName: "Mailbox Sync Appviews",
+  description: "A deployed appview component responsible for synchronizing a mailbox or calendar from an external email provider.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manifestPath: str(),
-    declaredEntryPoint: str(),
-    isSurfaceAgreementValid: bool(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    appviewId: str(),
+    providerName: str(),
+    syncEndpoint: str(),
+    lastSyncAt: ts(),
+    syncIntervalSeconds: int(),
+    syncEnabled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,43 +212,23 @@ export const objSurfaceAgreement = defineObject({
   apiName: "SurfaceAgreement",
   displayName: "Surface Agreement",
   pluralDisplayName: "Surface Agreements",
-  description: "A kotoba S-form contract that governs the HTTP surface between the deployed entry point, manifest, facade, and browser.",
+  description: "A governance artifact recording the agreed HTTP surface contract for an email-service adapter component.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    agreementScriptPath: str(),
-    isConsistent: bool(),
-    discrepancyCount: int(),
-    lastCheckedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBlueprintDefinition = defineObject({
-  apiName: "BlueprintDefinition",
-  displayName: "Blueprint Definition",
-  pluralDisplayName: "Blueprint Definitions",
-  description: "The EDN blueprint that classifies and registers this repository within the cloud-itonami substrate catalog.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    blueprintId: str(),
-    isicRev5Code: str(),
-    domainSlug: str(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    agreementId: str(),
+    surfaceDigest: str(),
+    agreedAt: ts(),
+    verifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,96 +238,60 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record extracted from migration.edn tracking the state and reconnection status of this repository.",
+  description: "Tracks the migration state of an email-service adapter component extracted from the etzhayyim/root substrate.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceCommitHash: str(),
+    migrationId: str(),
+    sourceSubstrate: str(),
+    targetSubstrate: str(),
+    commitHash: str(),
     extractedAt: ts(),
-    isReconnected: bool(),
-    migrationStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    reconnected: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAppviewProvidesManifest = defineLink({
-  apiName: "appviewProvidesManifest",
-  one: {
-    object: objMailboxSyncAppview,
-    metadata: {
-      apiName: "manifests",
-      displayName: "manifests",
-      pluralDisplayName: "manifests",
-      visibility: "NORMAL",
-    },
+export const objActorPlaneManifest = defineObject({
+  apiName: "ActorPlaneManifest",
+  displayName: "Actor Plane Manifest",
+  pluralDisplayName: "Actor Plane Manifests",
+  description: "A manifest describing how an email-service adapter component registers with the actor plane for governance and orchestration.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    manifestId: str(),
+    manifestDigest: str(),
+    actorPlaneEndpoint: str(),
+    registeredAt: ts(),
+    heartbeatIntervalSeconds: int(),
+    manifestActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objActorPlaneManifest,
-    metadata: {
-      apiName: "appview",
-      displayName: "appview",
-      pluralDisplayName: "appview",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkManifestGovernsSurface = defineLink({
-  apiName: "manifestGovernsSurface",
-  one: {
-    object: objActorPlaneManifest,
-    metadata: {
-      apiName: "surfaceAgreements",
-      displayName: "surfaceAgreements",
-      pluralDisplayName: "surfaceAgreements",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSurfaceAgreement,
-    metadata: {
-      apiName: "manifest",
-      displayName: "manifest",
-      pluralDisplayName: "manifest",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAppviewRequiresOauth = defineLink({
-  apiName: "appviewRequiresOauth",
-  one: {
-    object: objMailboxSyncAppview,
-    metadata: {
-      apiName: "oauthFlows",
-      displayName: "oauthFlows",
-      pluralDisplayName: "oauthFlows",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objOauthConnectionFlow,
-    metadata: {
-      apiName: "appview",
-      displayName: "appview",
-      pluralDisplayName: "appview",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBlueprintClassifiesRepository = defineLink({
-  apiName: "blueprintClassifiesRepository",
+export const linkBlueprintDefinesAppview = defineLink({
+  apiName: "blueprintDefinesAppview",
   one: {
     object: objBlueprintDefinition,
     metadata: {
@@ -303,68 +304,164 @@ export const linkBlueprintClassifiesRepository = defineLink({
   toMany: {
     object: objMailboxSyncAppview,
     metadata: {
-      apiName: "blueprint",
-      displayName: "blueprint",
-      pluralDisplayName: "blueprint",
+      apiName: "definingBlueprint",
+      displayName: "definingBlueprint",
+      pluralDisplayName: "definingBlueprint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationTracksAppview = defineLink({
-  apiName: "migrationTracksAppview",
+export const linkAppviewRequiresOauthFlow = defineLink({
+  apiName: "appviewRequiresOauthFlow",
   one: {
-    object: objMigrationRecord,
+    object: objMailboxSyncAppview,
     metadata: {
-      apiName: "appviews",
-      displayName: "appviews",
-      pluralDisplayName: "appviews",
+      apiName: "oauthFlows",
+      displayName: "oauthFlows",
+      pluralDisplayName: "oauthFlows",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOauthConnectionFlow,
+    metadata: {
+      apiName: "requiringAppview",
+      displayName: "requiringAppview",
+      pluralDisplayName: "requiringAppview",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSurfaceAgreementGovernsAppview = defineLink({
+  apiName: "surfaceAgreementGovernsAppview",
+  one: {
+    object: objSurfaceAgreement,
+    metadata: {
+      apiName: "governedAppviews",
+      displayName: "governedAppviews",
+      pluralDisplayName: "governedAppviews",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMailboxSyncAppview,
     metadata: {
-      apiName: "migration",
-      displayName: "migration",
-      pluralDisplayName: "migration",
+      apiName: "governingAgreement",
+      displayName: "governingAgreement",
+      pluralDisplayName: "governingAgreement",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionVerifySurfaceAgreement = defineCreateObjectAction({
-  objectType: objSurfaceAgreement,
-  apiName: "verify-surface-agreement",
-  displayName: "Verify Surface Agreement",
-  description: "Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    agreementScriptPath: reqStr(),
-    isConsistent: reqBool(),
-    discrepancyCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkMigrationRecordTracksBlueprint = defineLink({
+  apiName: "migrationRecordTracksBlueprint",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "trackedBlueprints",
+      displayName: "trackedBlueprints",
+      pluralDisplayName: "trackedBlueprints",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "trackingRecord",
+      displayName: "trackingRecord",
+      pluralDisplayName: "trackingRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionReconnectMigration = defineCreateObjectAction({
-  objectType: objMigrationRecord,
-  apiName: "reconnect-migration",
-  displayName: "Reconnect Migration",
-  description: "Marks a migration record as reconnected and updates the isReconnected flag and migrationStatus.",
+export const linkActorPlaneManifestRegistersAppview = defineLink({
+  apiName: "actorPlaneManifestRegistersAppview",
+  one: {
+    object: objActorPlaneManifest,
+    metadata: {
+      apiName: "registeredAppviews",
+      displayName: "registeredAppviews",
+      pluralDisplayName: "registeredAppviews",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMailboxSyncAppview,
+    metadata: {
+      apiName: "registeringManifest",
+      displayName: "registeringManifest",
+      pluralDisplayName: "registeringManifest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "emailServiceAdapterToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "emailServiceAdapterGovernedRecords",
+      displayName: "emailServiceAdapterGovernedRecords",
+      pluralDisplayName: "emailServiceAdapterGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "emailServiceAdapterToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "emailServiceAdapterDomainItems",
+      displayName: "emailServiceAdapterDomainItems",
+      pluralDisplayName: "emailServiceAdapterDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterBlueprint = defineCreateObjectAction({
+  objectType: objBlueprintDefinition,
+  apiName: "register-blueprint",
+  displayName: "Register Blueprint",
+  description: "Registers a new email-service adapter blueprint with ISIC classification and domain scope.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceCommitHash: reqStr(),
-    extractedAt: reqTs(),
-    isReconnected: reqBool(),
+    blueprintId: reqStr(),
+    blueprintName: reqStr(),
+    isicRev5Code: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,12 +474,12 @@ export const actionAuthorizeOauthFlow = defineCreateObjectAction({
   objectType: objOauthConnectionFlow,
   apiName: "authorize-oauth-flow",
   displayName: "Authorize OAuth Flow",
-  description: "Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt.",
+  description: "Initiates or advances an OAuth authorization flow for connecting an external email provider.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     providerName: reqStr(),
-    authorizationEndpoint: reqStr(),
+    authorizationUrl: reqStr(),
     tokenEndpoint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -396,13 +493,13 @@ export const actionTriggerMailboxSync = defineCreateObjectAction({
   objectType: objMailboxSyncAppview,
   apiName: "trigger-mailbox-sync",
   displayName: "Trigger Mailbox Sync",
-  description: "Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp.",
+  description: "Triggers a mailbox or calendar synchronization run for the specified appview.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    appviewId: reqStr(),
     providerName: reqStr(),
-    componentPath: reqStr(),
-    isDeployed: reqBool(),
+    syncEndpoint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -411,17 +508,55 @@ export const actionTriggerMailboxSync = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterBlueprint = defineCreateObjectAction({
-  objectType: objBlueprintDefinition,
-  apiName: "register-blueprint",
-  displayName: "Register Blueprint",
-  description: "Registers or updates the blueprint definition in the cloud-itonami substrate catalog with ISIC Rev.5 classification.",
+export const actionVerifySurfaceAgreement = defineCreateObjectAction({
+  objectType: objSurfaceAgreement,
+  apiName: "verify-surface-agreement",
+  displayName: "Verify Surface Agreement",
+  description: "Re-verifies the surface agreement digest and updates the verification timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    blueprintId: reqStr(),
-    isicRev5Code: reqStr(),
-    domainSlug: reqStr(),
+    agreementId: reqStr(),
+    surfaceDigest: reqStr(),
+    agreedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionReconnectMigration = defineCreateObjectAction({
+  objectType: objMigrationRecord,
+  apiName: "reconnect-migration",
+  displayName: "Reconnect Migration",
+  description: "Marks a migration record as reconnected to the target substrate and updates status.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    migrationId: reqStr(),
+    sourceSubstrate: reqStr(),
+    targetSubstrate: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterActorPlaneManifest = defineCreateObjectAction({
+  objectType: objActorPlaneManifest,
+  apiName: "register-actor-plane-manifest",
+  displayName: "Register Actor Plane Manifest",
+  description: "Registers an actor plane manifest for an email-service adapter component.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    manifestId: reqStr(),
+    manifestDigest: reqStr(),
+    actorPlaneEndpoint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

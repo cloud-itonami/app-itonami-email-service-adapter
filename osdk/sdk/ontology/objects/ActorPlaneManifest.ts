@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MailboxSyncAppview } from './MailboxSyncAppview.js';
-import type { SurfaceAgreement } from './SurfaceAgreement.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,46 @@ import type {
 
 export namespace ActorPlaneManifest {
   export type PropertyKeys =
+    | 'actorPlaneEndpoint'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredEntryPoint'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSurfaceAgreementValid'
-    | 'lastVerifiedAt'
-    | 'manifestPath'
+    | 'heartbeatIntervalSeconds'
+    | 'manifestActive'
+    | 'manifestDigest'
+    | 'manifestId'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appview: $SingleLinkAccessor<MailboxSyncAppview>;
-    readonly surfaceAgreements: SurfaceAgreement.ObjectSet;
+    readonly registeredAppviews: MailboxSyncAppview.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'ActorPlaneEndpoint'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly actorPlaneEndpoint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredEntryPoint'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly declaredEntryPoint: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +84,45 @@ export namespace ActorPlaneManifest {
     /**
      *   property status: active
      *
-     *   display name: 'IsSurfaceAgreementValid'
+     *   display name: 'HeartbeatIntervalSeconds'
      */
-    readonly isSurfaceAgreementValid: $PropType['boolean'] | undefined;
+    readonly heartbeatIntervalSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'ManifestActive'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly manifestActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestPath'
+     *   display name: 'ManifestDigest'
      */
-    readonly manifestPath: $PropType['string'] | undefined;
+    readonly manifestDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ManifestId'
+     */
+    readonly manifestId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +165,7 @@ export interface ActorPlaneManifest extends $ObjectTypeDefinition {
     strictProps: ActorPlaneManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorPlaneManifest';
-    description: 'A kotodama.jsonld manifest that describes an appview component to the actor plane for discovery and invocation.';
+    description: 'A manifest describing how an email-service adapter component registers with the actor plane for governance and orchestration.';
     displayName: 'Actor Plane Manifest';
     icon: {
       type: 'blueprint';
@@ -141,14 +174,13 @@ export interface ActorPlaneManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appview: $ObjectMetadata.Link<MailboxSyncAppview, false>;
-      surfaceAgreements: $ObjectMetadata.Link<SurfaceAgreement, true>;
+      registeredAppviews: $ObjectMetadata.Link<MailboxSyncAppview, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +189,21 @@ export interface ActorPlaneManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'ActorPlaneEndpoint'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      actorPlaneEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredEntryPoint'
+       *   display name: 'CanonicalTargetId'
        */
-      declaredEntryPoint: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +231,45 @@ export interface ActorPlaneManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSurfaceAgreementValid'
+       *   display name: 'HeartbeatIntervalSeconds'
        */
-      isSurfaceAgreementValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      heartbeatIntervalSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'ManifestActive'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      manifestActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestPath'
+       *   display name: 'ManifestDigest'
        */
-      manifestPath: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ManifestId'
+       */
+      manifestId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

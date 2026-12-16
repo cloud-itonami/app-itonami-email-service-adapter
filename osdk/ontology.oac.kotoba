@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-email-service-adapter")
   (:iri-base "https://itonami.cloud/ns/email-service-adapter#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :email-service-adapter/MailboxSyncAppview
+  (class :email-service-adapter/BlueprintDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :email-service-adapter/entityId)
-    (:required [:email-service-adapter/entityId :email-service-adapter/providerName :email-service-adapter/componentPath :email-service-adapter/isDeployed :email-service-adapter/lastSyncTimestamp :email-service-adapter/syncIntervalSeconds])
-    (:invariant "All four surface definitions (deployed entry point, manifest, facade, browser) must name the same HTTP endpoint; any discrepancy invalidates")
+    (:required [:email-service-adapter/entityId :email-service-adapter/blueprintId :email-service-adapter/blueprintName :email-service-adapter/isicRev5Code :email-service-adapter/domainSlug :email-service-adapter/registeredAt :email-service-adapter/registrationActive])
+    (:invariant "A SurfaceAgreement must have a non-null surfaceDigest and a validationDigest that binds VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE exec")
     (:meaning "governance"))
 
   (class :email-service-adapter/OauthConnectionFlow
     (:extends [:kotoba/Resource])
-    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :email-service-adapter/entityId)
-    (:required [:email-service-adapter/entityId :email-service-adapter/providerName :email-service-adapter/authorizationEndpoint :email-service-adapter/tokenEndpoint :email-service-adapter/isAuthorized :email-service-adapter/authorizedAt])
-    (:invariant "A MailboxSyncAppview cannot have isDeployed=true unless all associated OAuthConnectionFlows have isAuthorized=true.")
-    (:meaning "security"))
+    (:required [:email-service-adapter/entityId :email-service-adapter/providerName :email-service-adapter/authorizationUrl :email-service-adapter/tokenEndpoint :email-service-adapter/flowStartedAt :email-service-adapter/flowCompletedAt :email-service-adapter/flowSucceeded])
+    (:invariant "An OauthConnectionFlow with flowSucceeded=true must have a non-null flowCompletedAt timestamp, and flowCompletedAt must be after flowStarted")
+    (:meaning "lifecycle"))
 
-  (class :email-service-adapter/ActorPlaneManifest
+  (class :email-service-adapter/MailboxSyncAppview
     (:extends [:kotoba/Resource])
-    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :email-service-adapter/entityId)
-    (:required [:email-service-adapter/entityId :email-service-adapter/manifestPath :email-service-adapter/declaredEntryPoint :email-service-adapter/isSurfaceAgreementValid :email-service-adapter/lastVerifiedAt])
-    (:invariant "A MigrationRecord with isReconnected=false must have migrationStatus equal to 'seed' or 'in-progress'; 'connected' is only valid when isReco")
+    (:required [:email-service-adapter/entityId :email-service-adapter/appviewId :email-service-adapter/providerName :email-service-adapter/syncEndpoint :email-service-adapter/lastSyncAt :email-service-adapter/syncIntervalSeconds :email-service-adapter/syncEnabled])
+    (:invariant "A MigrationRecord with reconnected=true must have migrationStatus equal to 'reconnected' and must reference a BlueprintDefinition that is re")
     (:meaning "lifecycle"))
 
   (class :email-service-adapter/SurfaceAgreement
     (:extends [:kotoba/Resource])
-    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :email-service-adapter/entityId)
-    (:required [:email-service-adapter/entityId :email-service-adapter/agreementScriptPath :email-service-adapter/isConsistent :email-service-adapter/discrepancyCount :email-service-adapter/lastCheckedAt])
-    (:invariant "Every BlueprintDefinition must carry a valid ISIC Rev.5 code verified against the cloud-itonami/app-itonami-org-un-isic structure table.")
-    (:meaning "catalog"))
-
-  (class :email-service-adapter/BlueprintDefinition
-    (:extends [:kotoba/Resource])
-    (:implements [:email-service-adapter/DomainGovernedArtifact])
-    (:primary-key :email-service-adapter/entityId)
-    (:required [:email-service-adapter/entityId :email-service-adapter/blueprintId :email-service-adapter/isicRev5Code :email-service-adapter/domainSlug :email-service-adapter/registeredAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The EDN blueprint that classifies and registers this repository within the cloud-itonami substrate catalog."))
+    (:required [:email-service-adapter/entityId :email-service-adapter/agreementId :email-service-adapter/surfaceDigest :email-service-adapter/agreedAt :email-service-adapter/verifiedAt])
+    (:invariant "A SurfaceAgreement with egressPermitted=false must not have any associated MailboxSyncAppview with syncEnabled=true unless an explicit overr")
+    (:meaning "security"))
 
   (class :email-service-adapter/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:email-service-adapter/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :email-service-adapter/entityId)
-    (:required [:email-service-adapter/entityId :email-service-adapter/sourceCommitHash :email-service-adapter/extractedAt :email-service-adapter/isReconnected :email-service-adapter/migrationStatus])
+    (:required [:email-service-adapter/entityId :email-service-adapter/migrationId :email-service-adapter/sourceSubstrate :email-service-adapter/targetSubstrate :email-service-adapter/commitHash :email-service-adapter/extractedAt :email-service-adapter/reconnected])
+    (:invariant "An ActorPlaneManifest with manifestActive=true must have a registeredAt timestamp within the last 24 hours or a heartbeatIntervalSeconds val")
+    (:meaning "operational"))
+
+  (class :email-service-adapter/ActorPlaneManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :email-service-adapter/entityId)
+    (:required [:email-service-adapter/entityId :email-service-adapter/manifestId :email-service-adapter/manifestDigest :email-service-adapter/actorPlaneEndpoint :email-service-adapter/registeredAt :email-service-adapter/heartbeatIntervalSeconds :email-service-adapter/manifestActive])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record extracted from migration.edn tracking the state and reconnection status of this repository."))
+    (:meaning "A manifest describing how an email-service adapter component registers with the actor plane for governance and orchestration."))
 
-  (relation :email-service-adapter/appviewProvidesManifest
-    (:from :email-service-adapter/MailboxSyncAppview)
-    (:to :email-service-adapter/ActorPlaneManifest)
-    (:foreign-key :email-service-adapter/entityId))
-
-  (relation :email-service-adapter/manifestGovernsSurface
-    (:from :email-service-adapter/ActorPlaneManifest)
-    (:to :email-service-adapter/SurfaceAgreement)
-    (:foreign-key :email-service-adapter/entityId))
-
-  (relation :email-service-adapter/appviewRequiresOauth
-    (:from :email-service-adapter/MailboxSyncAppview)
-    (:to :email-service-adapter/OauthConnectionFlow)
-    (:foreign-key :email-service-adapter/entityId))
-
-  (relation :email-service-adapter/blueprintClassifiesRepository
+  (relation :email-service-adapter/blueprintDefinesAppview
     (:from :email-service-adapter/BlueprintDefinition)
     (:to :email-service-adapter/MailboxSyncAppview)
     (:foreign-key :email-service-adapter/entityId))
 
-  (relation :email-service-adapter/migrationTracksAppview
-    (:from :email-service-adapter/MigrationRecord)
+  (relation :email-service-adapter/appviewRequiresOauthFlow
+    (:from :email-service-adapter/MailboxSyncAppview)
+    (:to :email-service-adapter/OauthConnectionFlow)
+    (:foreign-key :email-service-adapter/entityId))
+
+  (relation :email-service-adapter/surfaceAgreementGovernsAppview
+    (:from :email-service-adapter/SurfaceAgreement)
     (:to :email-service-adapter/MailboxSyncAppview)
     (:foreign-key :email-service-adapter/entityId))
 
-  (action :email-service-adapter/verify-surface-agreement
-    (:target :email-service-adapter/SurfaceAgreement)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag."))
+  (relation :email-service-adapter/migrationRecordTracksBlueprint
+    (:from :email-service-adapter/MigrationRecord)
+    (:to :email-service-adapter/BlueprintDefinition)
+    (:foreign-key :email-service-adapter/entityId))
 
-  (action :email-service-adapter/reconnect-migration
-    (:target :email-service-adapter/MigrationRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a migration record as reconnected and updates the isReconnected flag and migrationStatus."))
+  (relation :email-service-adapter/actorPlaneManifestRegistersAppview
+    (:from :email-service-adapter/ActorPlaneManifest)
+    (:to :email-service-adapter/MailboxSyncAppview)
+    (:foreign-key :email-service-adapter/entityId))
 
-  (action :email-service-adapter/authorize-oauth-flow
-    (:target :email-service-adapter/OauthConnectionFlow)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiates and completes the OAuth 2.0 authorization for an email provider connection, setting isAuthorized and authorizedAt."))
+  (cross-relation :email-service-adapter/emailServiceAdapterToRepositoryAnchor
+    (:from :email-service-adapter/BlueprintDefinition)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :email-service-adapter/repositoryAnchorId))
 
-  (action :email-service-adapter/trigger-mailbox-sync
-    (:target :email-service-adapter/MailboxSyncAppview)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp."))
+  (cross-relation :email-service-adapter/emailServiceAdapterToCanonicalParent
+    (:from :email-service-adapter/BlueprintDefinition)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :email-service-adapter/canonicalTargetId))
 
   (action :email-service-adapter/register-blueprint
     (:target :email-service-adapter/BlueprintDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers or updates the blueprint definition in the cloud-itonami substrate catalog with ISIC Rev.5 classification."))
+    (:meaning "Registers a new email-service adapter blueprint with ISIC classification and domain scope."))
+
+  (action :email-service-adapter/authorize-oauth-flow
+    (:target :email-service-adapter/OauthConnectionFlow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates or advances an OAuth authorization flow for connecting an external email provider."))
+
+  (action :email-service-adapter/trigger-mailbox-sync
+    (:target :email-service-adapter/MailboxSyncAppview)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a mailbox or calendar synchronization run for the specified appview."))
+
+  (action :email-service-adapter/verify-surface-agreement
+    (:target :email-service-adapter/SurfaceAgreement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-verifies the surface agreement digest and updates the verification timestamp."))
+
+  (action :email-service-adapter/reconnect-migration
+    (:target :email-service-adapter/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a migration record as reconnected to the target substrate and updates status."))
+
+  (action :email-service-adapter/register-actor-plane-manifest
+    (:target :email-service-adapter/ActorPlaneManifest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers an actor plane manifest for an email-service adapter component."))
 
 )

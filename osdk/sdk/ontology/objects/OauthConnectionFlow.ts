@@ -17,36 +17,40 @@ import type {
 
 export namespace OauthConnectionFlow {
   export type PropertyKeys =
-    | 'authorizationEndpoint'
-    | 'authorizedAt'
+    | 'authorizationUrl'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'flowCompletedAt'
+    | 'flowStartedAt'
+    | 'flowSucceeded'
     | 'governanceStatus'
-    | 'isAuthorized'
+    | 'ontologyVerificationState'
     | 'providerName'
+    | 'repositoryAnchorId'
     | 'tokenEndpoint'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appview: $SingleLinkAccessor<MailboxSyncAppview>;
+    readonly requiringAppview: $SingleLinkAccessor<MailboxSyncAppview>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorizationEndpoint'
+     *   display name: 'AuthorizationUrl'
      */
-    readonly authorizationEndpoint: $PropType['string'] | undefined;
+    readonly authorizationUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AuthorizedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authorizedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +78,45 @@ export namespace OauthConnectionFlow {
     /**
      *   property status: active
      *
+     *   display name: 'FlowCompletedAt'
+     */
+    readonly flowCompletedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlowStartedAt'
+     */
+    readonly flowStartedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FlowSucceeded'
+     */
+    readonly flowSucceeded: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsAuthorized'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAuthorized: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProviderName'
      */
     readonly providerName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface OauthConnectionFlow extends $ObjectTypeDefinition {
     strictProps: OauthConnectionFlow.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OauthConnectionFlow';
-    description: 'An OAuth 2.0 authorization flow used to establish a trusted connection between the adapter and an external email provider.';
+    description: 'Tracks an OAuth authorization flow for connecting an external email provider (Gmail or Outlook) to the adapter.';
     displayName: 'OAuth Connection Flow';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface OauthConnectionFlow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appview: $ObjectMetadata.Link<MailboxSyncAppview, false>;
+      requiringAppview: $ObjectMetadata.Link<MailboxSyncAppview, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +189,15 @@ export interface OauthConnectionFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorizationEndpoint'
+       *   display name: 'AuthorizationUrl'
        */
-      authorizationEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      authorizationUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AuthorizedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      authorizedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +225,45 @@ export interface OauthConnectionFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlowCompletedAt'
+       */
+      flowCompletedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlowStartedAt'
+       */
+      flowStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FlowSucceeded'
+       */
+      flowSucceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsAuthorized'
+       *   display name: 'OntologyVerificationState'
        */
-      isAuthorized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProviderName'
        */
       providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

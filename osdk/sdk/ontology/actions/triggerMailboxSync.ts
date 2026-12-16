@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerMailboxSync {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    componentPath: {
-      displayName: 'ComponentPath';
+    appviewId: {
+      displayName: 'AppviewId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,20 +53,38 @@ export namespace triggerMailboxSync {
       nullable: false;
       type: 'string';
     };
-    isDeployed: {
-      displayName: 'IsDeployed';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastSyncTimestamp: {
-      displayName: 'LastSyncTimestamp';
+    lastSyncAt: {
+      displayName: 'LastSyncAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     providerName: {
       displayName: 'ProviderName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncEnabled: {
+      displayName: 'SyncEnabled';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    syncEndpoint: {
+      displayName: 'SyncEndpoint';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +110,12 @@ export namespace triggerMailboxSync {
   };
 
   /**
-   * Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp.
+   * Triggers a mailbox or calendar synchronization run for the specified appview.
    */
   export interface Params {
-    readonly componentPath: ActionParam.PrimitiveType<'string'>;
+    readonly appviewId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +127,17 @@ export namespace triggerMailboxSync {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastSyncAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly lastSyncTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly providerName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly syncEndpoint: ActionParam.PrimitiveType<'string'>;
 
     readonly syncIntervalSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
@@ -117,7 +149,7 @@ export namespace triggerMailboxSync {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp.
+     * Triggers a mailbox or calendar synchronization run for the specified appview.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerMailboxSync.Params,
@@ -132,21 +164,25 @@ export namespace triggerMailboxSync {
 }
 
 /**
- * Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp.
+ * Triggers a mailbox or calendar synchronization run for the specified appview.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} componentPath
+ * @param {ActionParam.PrimitiveType<"string">} appviewId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isDeployed
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncTimestamp]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} providerName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [syncEnabled]
+ * @param {ActionParam.PrimitiveType<"string">} syncEndpoint
  * @param {ActionParam.PrimitiveType<"integer">} [syncIntervalSeconds]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace triggerMailboxSync {
 export interface triggerMailboxSync extends ActionDefinition<triggerMailboxSync.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerMailboxSync';
-    description: 'Manually triggers a mailbox or calendar synchronization cycle and updates the lastSyncTimestamp.';
+    description: 'Triggers a mailbox or calendar synchronization run for the specified appview.';
     displayName: 'Trigger Mailbox Sync';
     modifiedEntities: {
       MailboxSyncAppview: {

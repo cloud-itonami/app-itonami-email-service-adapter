@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MailboxSyncAppview } from './MailboxSyncAppview.js';
+import type { BlueprintDefinition } from './BlueprintDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,40 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'commitHash'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'extractedAt'
     | 'governanceStatus'
-    | 'isReconnected'
-    | 'migrationStatus'
-    | 'sourceCommitHash'
+    | 'migrationId'
+    | 'ontologyVerificationState'
+    | 'reconnected'
+    | 'repositoryAnchorId'
+    | 'sourceSubstrate'
+    | 'targetSubstrate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appviews: MailboxSyncAppview.ObjectSet;
+    readonly trackedBlueprints: BlueprintDefinition.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommitHash'
+     */
+    readonly commitHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +90,39 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsReconnected'
+     *   display name: 'MigrationId'
      */
-    readonly isReconnected: $PropType['boolean'] | undefined;
+    readonly migrationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCommitHash'
+     *   display name: 'Reconnected'
      */
-    readonly sourceCommitHash: $PropType['string'] | undefined;
+    readonly reconnected: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceSubstrate'
+     */
+    readonly sourceSubstrate: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSubstrate'
+     */
+    readonly targetSubstrate: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record extracted from migration.edn tracking the state and reconnection status of this repository.';
+    description: 'Tracks the migration state of an email-service adapter component extracted from the etzhayyim/root substrate.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +174,30 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appviews: $ObjectMetadata.Link<MailboxSyncAppview, true>;
+      trackedBlueprints: $ObjectMetadata.Link<BlueprintDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommitHash'
+       */
+      commitHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +237,39 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReconnected'
+       *   display name: 'MigrationId'
        */
-      isReconnected: $PropertyDef<'boolean', 'nullable', 'single'>;
+      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCommitHash'
+       *   display name: 'Reconnected'
        */
-      sourceCommitHash: $PropertyDef<'string', 'nullable', 'single'>;
+      reconnected: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceSubstrate'
+       */
+      sourceSubstrate: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSubstrate'
+       */
+      targetSubstrate: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MailboxSyncAppview } from './MailboxSyncAppview.js';
+import type { MigrationRecord } from './MigrationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +21,8 @@ import type {
 export namespace BlueprintDefinition {
   export type PropertyKeys =
     | 'blueprintId'
+    | 'blueprintName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'domainSlug'
     | 'egressPermitted'
@@ -25,12 +30,18 @@ export namespace BlueprintDefinition {
     | 'executionMode'
     | 'governanceStatus'
     | 'isicRev5Code'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'registrationActive'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly appviews: MailboxSyncAppview.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly trackingRecord: $SingleLinkAccessor<MigrationRecord>;
   }
 
   export interface Props {
@@ -40,6 +51,18 @@ export namespace BlueprintDefinition {
      *   display name: 'BlueprintId'
      */
     readonly blueprintId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BlueprintName'
+     */
+    readonly blueprintName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +108,27 @@ export namespace BlueprintDefinition {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationActive'
+     */
+    readonly registrationActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +171,7 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
     strictProps: BlueprintDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BlueprintDefinition';
-    description: 'The EDN blueprint that classifies and registers this repository within the cloud-itonami substrate catalog.';
+    description: 'A registered blueprint artifact describing an email-service adapter component, its ISIC classification, and domain scope.';
     displayName: 'Blueprint Definition';
     icon: {
       type: 'blueprint';
@@ -139,13 +180,16 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       appviews: $ObjectMetadata.Link<MailboxSyncAppview, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      trackingRecord: $ObjectMetadata.Link<MigrationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,6 +201,18 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
        *   display name: 'BlueprintId'
        */
       blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BlueprintName'
+       */
+      blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +258,27 @@ export interface BlueprintDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationActive'
+       */
+      registrationActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

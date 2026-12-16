@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifySurfaceAgreement {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    agreementScriptPath: {
-      displayName: 'AgreementScriptPath';
+    agreedAt: {
+      displayName: 'AgreedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    agreementId: {
+      displayName: 'AgreementId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,12 +34,6 @@ export namespace verifySurfaceAgreement {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    discrepancyCount: {
-      displayName: 'DiscrepancyCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,17 +59,23 @@ export namespace verifySurfaceAgreement {
       nullable: false;
       type: 'string';
     };
-    isConsistent: {
-      displayName: 'IsConsistent';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastCheckedAt: {
-      displayName: 'LastCheckedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    surfaceDigest: {
+      displayName: 'SurfaceDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,17 +89,25 @@ export namespace verifySurfaceAgreement {
       nullable: false;
       type: 'string';
     };
+    verifiedAt: {
+      displayName: 'VerifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag.
+   * Re-verifies the surface agreement digest and updates the verification timestamp.
    */
   export interface Params {
-    readonly agreementScriptPath: ActionParam.PrimitiveType<'string'>;
+    readonly agreedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly agreementId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly discrepancyCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,19 +117,23 @@ export namespace verifySurfaceAgreement {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isConsistent: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastCheckedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly surfaceDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag.
+     * Re-verifies the surface agreement digest and updates the verification timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifySurfaceAgreement.Params,
@@ -124,28 +148,31 @@ export namespace verifySurfaceAgreement {
 }
 
 /**
- * Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag.
+ * Re-verifies the surface agreement digest and updates the verification timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} agreementScriptPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} agreedAt
+ * @param {ActionParam.PrimitiveType<"string">} agreementId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} discrepancyCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isConsistent
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCheckedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} surfaceDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface verifySurfaceAgreement extends ActionDefinition<verifySurfaceAgreement.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifySurfaceAgreement';
-    description: 'Runs the kotoba verify-surface-agreement script to check consistency across all surface definitions and updates the isConsistent flag.';
+    description: 'Re-verifies the surface agreement digest and updates the verification timestamp.';
     displayName: 'Verify Surface Agreement';
     modifiedEntities: {
       SurfaceAgreement: {

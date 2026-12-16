@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-email-service-adapter
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.emailserviceadapter.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-email-service-adapter")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2044)
+    (:md/sha256 "d76abf97f9a303d26568ec7e9443b7e15c12102cf146715b1646e7d083702a6a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 3800)
+    (:md/sha256 "487b452a83f7b7ae9dac5e9fabc786c3d48353b411f6eaf7eac30ac4d9463044"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2659)
+    (:md/sha256 "25cd9244dfe4e53b91f1f26275a65c1c697468b268f587e5407857c9a5b977a0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9662)
+    (:md/sha256 "84f34e69fce1f97c0caf9f62b2c51c2f9f1eb0ad3da69442407b12c0007a85a3"))
+
+)

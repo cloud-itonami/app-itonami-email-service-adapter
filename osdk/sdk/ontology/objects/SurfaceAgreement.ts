@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ActorPlaneManifest } from './ActorPlaneManifest.js';
+import type { MailboxSyncAppview } from './MailboxSyncAppview.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +17,50 @@ import type {
 
 export namespace SurfaceAgreement {
   export type PropertyKeys =
-    | 'agreementScriptPath'
+    | 'agreedAt'
+    | 'agreementId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'discrepancyCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConsistent'
-    | 'lastCheckedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'surfaceDigest'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly manifest: $SingleLinkAccessor<ActorPlaneManifest>;
+    readonly governedAppviews: MailboxSyncAppview.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AgreementScriptPath'
+     *   display name: 'AgreedAt'
      */
-    readonly agreementScriptPath: $PropType['string'] | undefined;
+    readonly agreedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AgreementId'
+     */
+    readonly agreementId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DiscrepancyCount'
-     */
-    readonly discrepancyCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,21 @@ export namespace SurfaceAgreement {
     /**
      *   property status: active
      *
-     *   display name: 'IsConsistent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isConsistent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCheckedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lastCheckedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurfaceDigest'
+     */
+    readonly surfaceDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +115,12 @@ export namespace SurfaceAgreement {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface SurfaceAgreement extends $ObjectTypeDefinition {
     strictProps: SurfaceAgreement.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SurfaceAgreement';
-    description: 'A kotoba S-form contract that governs the HTTP surface between the deployed entry point, manifest, facade, and browser.';
+    description: 'A governance artifact recording the agreed HTTP surface contract for an email-service adapter component.';
     displayName: 'Surface Agreement';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface SurfaceAgreement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      manifest: $ObjectMetadata.Link<ActorPlaneManifest, false>;
+      governedAppviews: $ObjectMetadata.Link<MailboxSyncAppview, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +175,27 @@ export interface SurfaceAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AgreementScriptPath'
+       *   display name: 'AgreedAt'
        */
-      agreementScriptPath: $PropertyDef<'string', 'nullable', 'single'>;
+      agreedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AgreementId'
+       */
+      agreementId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DiscrepancyCount'
-       */
-      discrepancyCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,21 @@ export interface SurfaceAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConsistent'
+       *   display name: 'OntologyVerificationState'
        */
-      isConsistent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCheckedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      lastCheckedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurfaceDigest'
+       */
+      surfaceDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +250,12 @@ export interface SurfaceAgreement extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.SurfaceAgreement';
     status: 'ACTIVE';

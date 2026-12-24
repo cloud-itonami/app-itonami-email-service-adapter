@@ -57,3 +57,9 @@ to name the specific check that pins it.
 
 Licensed Apache-2.0 with the etzhayyim Charter Compliance Rider v3.1; see
 `NOTICE`. The rider text itself lives in `etzhayyim/root`, not here.
+
+## Hosts and routes (AWAI-243)
+
+This is the only copy. `cloud-itonami/app-email-service-adapter` is the former name of this repository and redirects here.
+
+No host is routed to this repository. `outlook.etzhayyim.com` and `gmail.etzhayyim.com` have no DNS record (read on 2026-12-25), and the route for the first was removed from `wrangler.jsonc`. The `did:web` names in the two `kotodama.jsonld` files and in `src/app.ts` stay as a record of where the source came from; they do not resolve.

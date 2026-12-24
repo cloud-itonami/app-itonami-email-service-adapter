@@ -19,8 +19,5 @@
     "APP_NANOID": "outlook",
     "APP_PERFORMER_TYPE": "service",
     "APP_UI_TYPE": "appview"
-  },
-  "routes": [
-    { "pattern": "outlook.etzhayyim.com/*", "zone_name": "etzhayyim.com" }
-  ]
+  }
 }
